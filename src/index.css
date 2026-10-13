@@ -50,7 +50,7 @@
     --ranger: var(--r-red);
   }
 
-  /* Black Ranger flips the page light so a black accent stays visible */
+  /* White Ranger flips the page light; Black Ranger keeps the dark page */
   :root[data-theme="light"] {
     --ink: 246 244 239;
     --ink-2: 255 255 255;
@@ -58,7 +58,7 @@
     --cream: 16 16 22;
     --haze: 88 88 102;
     --line: 0 0 0;
-    --r-white: 150 152 168;
+    --r-white: 104 106 124;
     --r-black: var(--c-black);
   }
 
@@ -71,8 +71,8 @@
     --haze: 165 163 179;
     --line: 255 255 255;
   }
-  :root[data-ranger="black"] .force-dark {
-    --ranger: 150 152 168;
+  :root[data-ranger="white"] .force-dark {
+    --ranger: var(--c-white);
   }
 
   * {
@@ -194,24 +194,44 @@
   80% { stroke-dashoffset: 0; opacity: 1; }
   to { stroke-dashoffset: 0; opacity: 0; }
 }
-@keyframes suit-fill {
-  from { clip-path: inset(100% 0 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+@keyframes suit-dome {
+  0% { transform: translateY(-70px) scale(1.1); opacity: 0; filter: brightness(3); }
+  50% { opacity: 1; filter: brightness(1.8); }
+  75% { transform: translateY(5px) scale(0.99); filter: brightness(1.1); }
+  100% { transform: none; opacity: 1; filter: brightness(1); }
 }
-@keyframes suit-scan {
-  0% { top: 94%; opacity: 0; }
-  10% { top: 85%; opacity: 1; }
-  90% { top: 4%; opacity: 1; }
-  100% { top: 4%; opacity: 0; }
+@keyframes suit-plate-l {
+  0% { transform: translateX(-60px) rotate(-30deg); opacity: 0; filter: brightness(2.5); }
+  70% { transform: translateX(3px); opacity: 1; }
+  100% { transform: none; opacity: 1; filter: brightness(1); }
 }
-@keyframes suit-plates {
-  from { transform: scale(0.85); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+@keyframes suit-plate-r {
+  0% { transform: translateX(60px) rotate(30deg); opacity: 0; filter: brightness(2.5); }
+  70% { transform: translateX(-3px); opacity: 1; }
+  100% { transform: none; opacity: 1; filter: brightness(1); }
+}
+@keyframes suit-plate-b {
+  0% { transform: translateY(60px); opacity: 0; filter: brightness(2.5); }
+  70% { transform: translateY(-3px); opacity: 1; }
+  100% { transform: none; opacity: 1; filter: brightness(1); }
 }
 @keyframes suit-visor {
-  0% { transform: translateY(-28%); opacity: 0; }
-  70% { transform: translateY(2%); opacity: 1; }
-  100% { transform: translateY(0); opacity: 1; }
+  0% { transform: translateY(-40%) scaleY(0.9); opacity: 0; }
+  60% { transform: translateY(3%); opacity: 1; }
+  80% { transform: translateY(-1%); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes suit-visor-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes suit-turn {
+  from { transform: rotateY(-38deg) rotateX(6deg); }
+  to { transform: rotateY(0) rotateX(0); }
+}
+@keyframes suit-spark {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; }
 }
 @keyframes suit-ring {
   0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
@@ -251,10 +271,15 @@
   stroke-dasharray: 1;
   animation: suit-draw calc(0.7s * var(--suit-speed)) ease-in-out both;
 }
-.suit-fill { animation: suit-fill calc(0.5s * var(--suit-speed)) cubic-bezier(0.6, 0, 0.4, 1) both; }
-.suit-scan { opacity: 0; animation: suit-scan calc(0.5s * var(--suit-speed)) cubic-bezier(0.6, 0, 0.4, 1) both; }
-.suit-plates { transform-origin: 50% 75%; animation: suit-plates calc(0.3s * var(--suit-speed)) ease-out both; }
-.suit-visor { animation: suit-visor calc(0.25s * var(--suit-speed)) cubic-bezier(0.5, 0, 0.3, 1.4) both; }
+.suit-persp { perspective: 900px; }
+.suit-turn { transform-style: preserve-3d; animation: suit-turn calc(1.5s * var(--suit-speed)) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.suit-dome { animation: suit-dome calc(0.45s * var(--suit-speed)) cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.suit-plate-l { animation: suit-plate-l calc(0.3s * var(--suit-speed)) ease-out both; }
+.suit-plate-r { animation: suit-plate-r calc(0.3s * var(--suit-speed)) ease-out both; }
+.suit-plate-b { animation: suit-plate-b calc(0.3s * var(--suit-speed)) ease-out both; }
+.suit-visor { animation: suit-visor calc(0.3s * var(--suit-speed)) cubic-bezier(0.4, 0, 0.3, 1) both; }
+.suit-visor-flash { opacity: 0; animation: suit-visor-flash calc(0.25s * var(--suit-speed)) ease-out both; }
+.suit-spark { opacity: 0; animation: suit-spark calc(0.6s * var(--suit-speed)) cubic-bezier(0.1, 0.6, 0.3, 1) both; }
 .suit-ring { opacity: 0; animation: suit-ring calc(0.6s * var(--suit-speed)) ease-out both; }
 .suit-glow { opacity: 0; animation: suit-glow calc(0.4s * var(--suit-speed)) ease-out both; }
 .suit-glint { transform: translateX(-140px); animation: suit-glint calc(0.45s * var(--suit-speed)) ease-in-out both; }
@@ -263,6 +288,26 @@
   transform-origin: 50% 45%;
   animation: suit-exit calc(0.45s * var(--suit-speed)) cubic-bezier(0.6, 0, 0.9, 0.4) both;
 }
+
+/* 3D helmet: the camera does the fly-through, so the stage only fades the text */
+@keyframes suit-exit-3d {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.04); }
+}
+.suit-stage.suit-stage-3d { animation-name: suit-exit-3d; animation-duration: calc(0.45s * var(--suit-speed)); animation-timing-function: ease-in; }
+.suit-cover.suit-cover-3d { animation-duration: calc(0.45s * var(--suit-speed)); }
+@keyframes suit-callout-3d {
+  0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.2em; }
+  22% { opacity: 1; transform: none; letter-spacing: 0.06em; }
+  78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes suit-name-3d {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: none; }
+}
+.suit-callout-3d { opacity: 0; animation: suit-callout-3d calc(2s * var(--suit-speed)) ease-in-out both; }
+.suit-name-3d { opacity: 0; animation: suit-name-3d calc(0.6s * var(--suit-speed)) ease-out both; }
 
 /* Hero marquee */
 @keyframes marquee {

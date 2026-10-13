@@ -45,8 +45,8 @@ const CodeCard = ({ data }) => {
       <pre className="overflow-x-auto px-4 py-5 font-mono text-[12px] leading-6 sm:text-[13px]">
         {lines.map((tokens, i) => (
           <div key={i} className="code-line flex" style={{ animationDelay: `${300 + i * 90}ms` }}>
-            <span className="mr-4 w-4 select-none text-right text-haze/40">{i + 1}</span>
-            <code>
+            <span className="mr-4 w-4 shrink-0 select-none text-right text-haze/40">{i + 1}</span>
+            <code className="min-w-0 whitespace-pre-wrap break-words">
               {tokens.map(([text, cls], j) => (
                 <span key={j} className={cls}>
                   {text}
