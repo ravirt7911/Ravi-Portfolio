@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { RANGERS, RangerPicker, useRanger } from "../Ranger";
 
@@ -61,11 +61,28 @@ const CodeCard = ({ data }) => {
   );
 };
 
+// Flags the hero while it's off screen so CSS can pause its looping animations
+const useOffscreenFlag = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) delete el.dataset.offscreen;
+      else el.dataset.offscreen = "";
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+};
+
 const Hero = ({ data }) => {
   const [first, ...rest] = data.hero.name.split(" ");
+  const ref = useOffscreenFlag();
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col">
+    <section ref={ref} id="top" data-gate="accent" className="relative flex min-h-[100svh] flex-col">
       <header className="container-page flex h-16 flex-shrink-0 items-center justify-between">
         <span className="flex items-baseline gap-1 font-display text-3xl leading-none tracking-wide">
           <span className="text-cream">RT7</span>

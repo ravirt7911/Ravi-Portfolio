@@ -1,11 +1,12 @@
 import React from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
+import FooterParade from "./FooterParade";
 
 const Contact = ({ data }) => {
   const { contact } = data;
 
   return (
-    <section id="contact" className="relative overflow-hidden pb-6 pt-4">
+    <section id="contact" data-gate="accent" className="relative overflow-hidden pt-4">
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-full opacity-60"
         style={{ background: "radial-gradient(ellipse at 50% 100%, rgb(var(--ranger) / 0.18), transparent 65%)" }}
@@ -34,10 +35,8 @@ const Contact = ({ data }) => {
           </div>
         </div>
 
-        <footer className="mt-6 text-center text-xs text-haze">
-          <p>© {new Date().getFullYear()} Ravi Teeja K. Morphed, suited up, and still trying to nutmeg you.</p>
-        </footer>
       </div>
+      <FooterParade githubUrl={contact.profiles.github} />
     </section>
   );
 };

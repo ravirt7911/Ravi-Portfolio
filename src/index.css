@@ -111,7 +111,8 @@
   }
 
   .card {
-    @apply rounded-2xl border border-line/[0.08] bg-ink-2/80 backdrop-blur-sm;
+    /* No backdrop-blur: it would re-blur every visible card whenever the background moves */
+    @apply rounded-2xl border border-line/[0.08] bg-ink-2/90;
   }
 
   .chip {
@@ -156,10 +157,39 @@
 }
 
 /* Scroll reveal */
+/* Cards settle in from slightly behind the page, as if the camera is approaching them */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: perspective(1200px) translate3d(0, 24px, -60px) rotateX(5deg);
+  transform-origin: 50% 100%;
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Warp HUD: a rail of diamonds, one per flythrough gate */
+.warp-stop .warp-dot {
+  border-color: rgb(var(--line) / 0.25);
+  background: transparent;
+  transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.warp-stop .warp-label {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+}
+/* Labels stay hidden so the rail never covers content, and slide out when you reach for it */
+.warp-hud:hover .warp-label,
+.warp-stop:focus-visible .warp-label {
+  opacity: 1;
+  transform: none;
+}
+.warp-stop[data-active="true"] .warp-label {
+  color: var(--stop);
+}
+.warp-stop:hover .warp-dot,
+.warp-stop[data-active="true"] .warp-dot {
+  border-color: var(--stop);
+  background: var(--stop);
+  transform: rotate(45deg) scale(1.3);
 }
 .reveal[data-visible="true"] {
   opacity: 1;
@@ -324,6 +354,11 @@
 .caret {
   animation: blink 1s step-end infinite;
 }
+[data-offscreen] .animate-marquee,
+[data-offscreen] .caret,
+[data-offscreen] .live-dot::after {
+  animation-play-state: paused;
+}
 
 @keyframes line-in {
   from { opacity: 0; transform: translateX(-8px); }
@@ -378,11 +413,20 @@
 }
 .animate-slam { animation: slam 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 
+/* The ring is a pseudo-element animated with transform + opacity, so it never repaints */
 @keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgb(var(--ranger) / 0.6); }
-  100% { box-shadow: 0 0 0 10px rgb(var(--ranger) / 0); }
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(3.5); opacity: 0; }
 }
-.live-dot { animation: pulse-dot 1.6s ease-out infinite; }
+.live-dot { position: relative; }
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulse-dot 1.6s ease-out infinite;
+}
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: rgb(var(--ink)); }
@@ -390,6 +434,164 @@
   background: rgb(var(--ranger) / 0.5);
   border-radius: 999px;
   border: 3px solid rgb(var(--ink));
+}
+
+/* Footer parade: cartoon walkers crossing in two lanes */
+.walker-track {
+  --pace: 1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+  contain: layout style;
+  animation: stroll linear infinite;
+  animation-duration: calc(var(--dur) * var(--pace));
+  animation-delay: calc(var(--dur) * var(--pace) * var(--at));
+}
+@media (max-width: 640px) {
+  .walker-track { --pace: 0.5; }
+  .walker-wide { display: none; }
+}
+@keyframes stroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100% + 140px)); }
+}
+.walker {
+  position: absolute;
+  right: 100%;
+  bottom: 8px;
+  width: 66px;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 12px;
+  outline: none;
+}
+.walker:focus-visible { box-shadow: 0 0 0 2px rgb(var(--ranger) / 0.6); }
+.walker-body { display: block; width: 100%; height: auto; overflow: visible; }
+.lane-0 { z-index: 2; }
+.lane-1 { z-index: 1; animation-direction: reverse; }
+.lane-1 .walker { width: 48px; bottom: 20px; opacity: 0.55; }
+.lane-1 .walker-body { transform: scaleX(-1); }
+
+/* Hovering stops the walk (only the walk: the pose effects keep playing) */
+.walker-track:hover,
+.walker-track:focus-within,
+.walker-track:hover :is(.limb-a, .limb-b, .dribble-ball, .dribble-arm, .juggle-ball, .code-puff, .popcorn, .cape, .ninja-tails),
+.walker-track:focus-within :is(.limb-a, .limb-b, .dribble-ball, .dribble-arm, .juggle-ball, .code-puff, .popcorn, .cape, .ninja-tails),
+.parade[data-paused],
+.parade[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+.walker-bubble {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 4px;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--line) / 0.12);
+  background: rgb(var(--ink-2) / 0.95);
+  color: rgb(var(--cream));
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+.walker:hover .walker-bubble,
+.walker:focus-visible .walker-bubble {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Walk cycle */
+.limb-a, .limb-b { animation: limb-swing var(--step) ease-in-out infinite alternate; }
+.limb-b { animation-direction: alternate-reverse; }
+@keyframes limb-swing {
+  from { transform: rotate(24deg); }
+  to { transform: rotate(-24deg); }
+}
+.dribble-ball { transform-origin: 64px 155px; animation: dribble calc(var(--step) * 2) infinite; }
+@keyframes dribble {
+  0% { transform: translateY(-38px); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+  50% { transform: translateY(0) scaleY(0.9); animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
+  100% { transform: translateY(-38px); }
+}
+.dribble-arm { animation: dribble-arm calc(var(--step) * 2) ease-in-out infinite; }
+@keyframes dribble-arm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+.juggle-ball { animation: juggle calc(var(--step) * 2) infinite; }
+@keyframes juggle {
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
+  50% { transform: translateY(-28px); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+}
+.code-puff { animation: code-puff 3.2s ease-out infinite; }
+@keyframes code-puff {
+  0% { transform: translateY(6px); opacity: 0; }
+  20% { opacity: 1; }
+  70%, 100% { transform: translateY(-16px); opacity: 0; }
+}
+.popcorn { animation: popcorn 2.4s ease-out infinite; }
+@keyframes popcorn {
+  0%, 40% { transform: translate(0, 6px); opacity: 0; }
+  55% { opacity: 1; }
+  75% { transform: translate(-4px, -14px); }
+  100% { transform: translate(-8px, 2px); opacity: 0; }
+}
+
+/* Mystic Force capes and Ninja Storm knot tails flutter with the stride */
+.cape { transform-origin: 30px 60px; animation: cape var(--step) ease-in-out infinite alternate; }
+@keyframes cape {
+  from { transform: skewX(4deg); }
+  to { transform: skewX(-6deg); }
+}
+.ninja-tails { transform-origin: 25px 37px; animation: ninja-tails var(--step) ease-in-out infinite alternate; }
+@keyframes ninja-tails {
+  from { transform: rotate(6deg); }
+  to { transform: rotate(-8deg); }
+}
+
+/* Hover poses: the front arm swings into a move and an effect plays */
+.pose-arm { rotate: 0deg; transition: rotate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.walker:hover .pose-arm,
+.walker:focus-visible .pose-arm { rotate: var(--pose); }
+.hide-on-pose { transition: opacity 0.15s ease; }
+.walker:hover .hide-on-pose,
+.walker:focus-visible .hide-on-pose { opacity: 0; }
+.fx { opacity: 0; transition: opacity 0.2s ease; }
+.walker:hover .fx,
+.walker:focus-visible .fx { opacity: 1; }
+/* Effect animations idle (paused, so free) until their walker is hovered */
+.fx * { animation-play-state: paused; }
+.walker:hover .fx *,
+.walker:focus-visible .fx * { animation-play-state: running; }
+
+.fx-spark { animation: fx-spark 0.9s ease-out infinite both; }
+@keyframes fx-spark {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.2) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+.fx-spin { animation: fx-spin 0.45s linear infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-header { animation: fx-header 0.55s infinite; }
+@keyframes fx-header {
+  0%, 100% { transform: translateY(2px); animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
+  50% { transform: translateY(-10px); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+}
+.fx-confetti { animation: fx-confetti 1.1s linear infinite both; }
+@keyframes fx-confetti {
+  from { transform: translateY(-6px) rotate(0deg); opacity: 1; }
+  to { transform: translateY(34px) rotate(300deg); opacity: 0; }
+}
+.fx-pop { animation: fx-pop 0.8s ease-out infinite both; }
+@keyframes fx-pop {
+  from { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -400,4 +602,6 @@
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
+  .walker-track { animation: none !important; transform: translateX(calc(var(--rest) + 70px)); }
+  .walker-track * { animation: none !important; }
 }

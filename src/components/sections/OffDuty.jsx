@@ -202,8 +202,8 @@ const Football = () => {
         </div>
 
         <div
-          className="pointer-events-none absolute z-20 transition-all duration-[750ms]"
-          style={{ ...ballPos, transitionTimingFunction: "cubic-bezier(0.2,0.7,0.3,1)" }}
+          className="pointer-events-none absolute z-20 transition-all"
+          style={{ ...ballPos, transitionDuration: "750ms", transitionTimingFunction: "cubic-bezier(0.2,0.7,0.3,1)" }}
           aria-hidden="true"
         >
           <FootballSvg className="h-8 w-8 drop-shadow-[0_6px_8px_rgba(0,0,0,0.5)]" />
@@ -255,7 +255,8 @@ const Basketball = () => {
       const p = ((now - t0) / period + offset) % 2;
       const v = p < 1 ? p : 2 - p;
       valueRef.current = v;
-      if (markerRef.current) markerRef.current.style.left = `${v * 100}%`;
+      // A full-width rail is translated, so the browser only composites; no layout per frame
+      if (markerRef.current) markerRef.current.style.transform = `translate3d(${v * 100}%, 0, 0)`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -317,7 +318,9 @@ const Basketball = () => {
       <div className="relative mt-3 h-2.5 rounded-full bg-line/10" aria-hidden="true">
         <div className="absolute inset-y-0 left-[38%] w-[24%] rounded-full bg-ranger/30" />
         <div className="absolute inset-y-0 left-[45%] w-[10%] rounded-full bg-ranger" />
-        <div ref={markerRef} className="absolute -top-1 h-[18px] w-1 -translate-x-1/2 rounded bg-cream shadow" style={{ left: "0%" }} />
+        <div ref={markerRef} className="pointer-events-none absolute inset-0 will-change-transform">
+          <div className="absolute -top-1 left-0 h-[18px] w-1 -translate-x-1/2 rounded bg-cream shadow" />
+        </div>
       </div>
       <button type="button" onClick={shoot} disabled={phase !== "idle"} className="btn-ghost mt-2.5 w-full py-1.5 text-xs">
         Release
@@ -565,7 +568,7 @@ const Gaming = () => {
 };
 
 const OffDuty = ({ data }) => (
-  <section id="off-duty" className="py-10 sm:py-12">
+  <section id="off-duty" data-gate="accent" className="py-10 sm:py-12">
     <div className="container-page">
       <SectionHeader
         className="mb-6"

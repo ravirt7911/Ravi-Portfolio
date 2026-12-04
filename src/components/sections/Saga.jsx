@@ -21,7 +21,7 @@ const Saga = ({ data }) => {
           {jobs.map((job, i) => {
             const c = rangerRgb(job.ranger);
             return (
-              <li key={job.id} className="reveal relative pl-8" style={{ transitionDelay: `${i * 60}ms` }}>
+              <li key={job.id} data-gate={job.ranger} className="reveal relative pl-8" style={{ transitionDelay: `${i * 60}ms` }}>
                 <span
                   className="absolute left-0 top-5 h-5 w-5 rotate-45 rounded-[5px]"
                   style={{ backgroundColor: `rgb(${c})`, boxShadow: `0 0 18px rgb(${c} / 0.45)` }}
@@ -29,12 +29,12 @@ const Saga = ({ data }) => {
                 />
 
                 <article
-                  className="card group relative overflow-hidden px-5 py-4 transition-all duration-300 hover:-translate-y-0.5"
+                  className="card group relative overflow-hidden px-5 py-4 transition-transform duration-300 hover:-translate-y-0.5"
                   style={{ borderColor: `rgb(${c} / 0.18)` }}
                 >
                   <div
-                    className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
-                    style={{ backgroundColor: `rgb(${c} / 0.15)` }}
+                    className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    style={{ background: `radial-gradient(closest-side, rgb(${c} / 0.16), transparent)` }}
                   />
 
                   <div className="relative flex flex-wrap items-center gap-x-3 gap-y-1">
