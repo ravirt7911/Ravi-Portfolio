@@ -36,7 +36,7 @@ const Contact = ({ data }) => {
         </div>
 
       </div>
-      <FooterParade githubUrl={contact.profiles.github} />
+      <FooterParade />
     </section>
   );
 };

@@ -1,6 +1,6 @@
 import React, { Component, Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { mockData as data } from "../data/mock";
-import { MorphOverlay, RangerProvider, prefersReducedMotion, rangerRgb } from "./Ranger";
+import { MorphOverlay, RangerProvider, prefersReducedMotion } from "./Ranger";
 import Hero from "./sections/Hero";
 import Saga from "./sections/Saga";
 import OffDuty from "./sections/OffDuty";
@@ -59,43 +59,6 @@ const Backdrop = ({ children, flat }) => (
   </div>
 );
 
-// One stop per gate, in page order: the hero, each job, off duty, contact
-const STOPS = [
-  { label: "Start", color: "accent" },
-  ...data.about.experience.map((j) => ({ label: j.company.replace(/\s*\(.*\)/, ""), color: j.ranger })),
-  { label: "Off duty", color: "accent" },
-  { label: "Contact", color: "accent" },
-];
-
-const flyTo = (i) => {
-  const el = document.querySelectorAll("[data-gate]")[i];
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  const y = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
-  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-};
-
-const WarpHud = () => (
-  <nav className="warp-hud pointer-events-auto fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block" aria-label="Fly to section">
-    <ol className="flex flex-col items-end gap-2.5">
-      {STOPS.map((s, i) => (
-        <li key={i}>
-          <button
-            type="button"
-            data-hud-gate
-            onClick={() => flyTo(i)}
-            className="warp-stop group flex items-center gap-3"
-            style={{ "--stop": `rgb(${s.color === "accent" ? "var(--ranger)" : rangerRgb(s.color)})` }}
-          >
-            <span className="warp-label font-mono text-[10px] uppercase tracking-widest text-haze">{s.label}</span>
-            <span className="warp-dot h-1.5 w-1.5 rotate-45 rounded-[1px] border" />
-          </button>
-        </li>
-      ))}
-    </ol>
-  </nav>
-);
-
 const Portfolio = () => {
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [fly, setFly] = useState(() => !prefersReducedMotion());
@@ -117,7 +80,6 @@ const Portfolio = () => {
             </SceneBoundary>
           )}
         </Backdrop>
-        {fly && <WarpHud />}
         <main>
           <Hero data={data} />
           <Saga data={data} />

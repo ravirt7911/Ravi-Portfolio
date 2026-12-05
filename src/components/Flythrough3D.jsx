@@ -233,9 +233,6 @@ const Flythrough3D = ({ ready, onFail }) => {
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("scroll", () => wake(), { passive: true, signal: abort.signal });
 
-    const hudDots = Array.from(document.querySelectorAll("[data-hud-gate]"));
-    let lastActive = -1;
-
     // ---- Loop
     const timer = new THREE.Timer();
     let camZ = targetZ() + INTRO_FROM;
@@ -279,12 +276,6 @@ const Flythrough3D = ({ ready, onFail }) => {
         g.material.color.copy(neutral).lerp(g.userData.tint, near);
         g.material.opacity = (0.08 * far + near * 0.22) * behind * intensity;
       });
-
-      const active = clamp(Math.round((LEAD - camZ) / SPACING), 0, gates.length - 1);
-      if (active !== lastActive) {
-        hudDots.forEach((el, i) => (el.dataset.active = String(i === active)));
-        lastActive = active;
-      }
 
       renderer.render(scene, camera);
 

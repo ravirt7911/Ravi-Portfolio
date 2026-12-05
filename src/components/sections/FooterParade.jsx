@@ -3,7 +3,8 @@ import { useRanger } from "../Ranger";
 
 // The footer is a parade of the things this portfolio is about: the five Mighty Morphin
 // Rangers, a baller, a footballer, a coder and a Telugu-movie mass fan. They're flat,
-// chibi-proportioned cartoons drawn in SVG. Two lanes walk in opposite directions.
+// chibi-proportioned cartoons drawn in SVG. They walk one oval loop like a carousel:
+// right along the front, then back along the far side, so everyone takes a turn up front.
 //
 // Hover someone and they stop, say something and do their move. Click a Ranger to suit
 // the whole page up in their color.
@@ -838,8 +839,8 @@ const MovieFan = ({ skin = "#A86B3C", shirt = "#E63946", shirtDark = "#c22d39", 
 
 const KIND = { ranger: AnyRanger, baller: Baller, footballer: Footballer, coder: Coder, fan: MovieFan };
 
-// lane: 0 = front (walks right), 1 = back (walks left, smaller and dimmer)
-// dur = seconds to cross; at = how far along the walk it starts (0..1)
+// lane: where the walker starts on the loop: 0 = front half, 1 = back half
+// dur = seconds to cross once; at = how far along that half it starts (0..1)
 // wide: only on screens wider than a phone, so small screens stay uncluttered
 // says: every walker has their own lines; clicking cycles through them.
 // Looks, kits and speeds are varied on purpose so the gaps keep shifting.
@@ -909,11 +910,12 @@ const Walker = ({ w, i }) => {
 
   return (
     <div
-      className={`walker-track lane-${w.lane}${w.wide ? " walker-wide" : ""}`}
+      className={`walker-track${w.wide ? " walker-wide" : ""}`}
       style={{
-        "--dur": `${w.dur}s`,
-        "--at": -w.at,
-        "--rest": `${(w.at * 100).toFixed(1)}%`,
+        // One lap is a front crossing plus a back one. The back-lane walkers were tuned
+        // slower for the old far lane, so scale them to the same pace as everyone else.
+        "--dur": `${(w.lane ? w.dur * 0.68 : w.dur) * 2}s`,
+        "--at": -(w.lane + w.at) / 2,
         "--step": `${0.62 + (i % 3) * 0.06}s`,
       }}
     >
@@ -929,7 +931,7 @@ const Walker = ({ w, i }) => {
   );
 };
 
-const FooterParade = ({ githubUrl }) => {
+const FooterParade = () => {
   const ref = useRef(null);
   const [paused, setPaused] = useState(true);
 
@@ -946,7 +948,18 @@ const FooterParade = ({ githubUrl }) => {
     <footer ref={ref} className="parade relative mt-8" data-paused={paused || undefined}>
       <SharedDefs />
       {/* contain: the walkers' per-frame SVG work stays inside this box and never touches page layout */}
-      <div className="relative h-[210px] overflow-hidden [contain:strict]">
+      {/* contain: the walkers' per-frame SVG work stays inside this box and never touches page layout */}
+      <div className="relative h-[230px] overflow-hidden [contain:strict] sm:h-[290px] lg:h-[330px]">
+        {/* The sign-off, set huge and faded behind the walkers */}
+        <div className="pointer-events-none absolute inset-x-0 top-5 z-0 select-none px-4 text-center sm:top-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-haze/70 sm:text-xs">
+            © {new Date().getFullYear()} Ravi Teeja K
+          </p>
+          <p className="parade-signoff mt-2 font-display uppercase leading-[0.86] tracking-[0.01em]">
+            <span className="block">Morphed, suited up,</span>
+            <span className="block">still trying to nutmeg you</span>
+          </p>
+        </div>
         <div
           className="absolute inset-x-0 bottom-0 h-[150px]"
           style={{ background: "radial-gradient(ellipse 60% 100% at 50% 100%, rgb(var(--line) / 0.06), transparent 70%)" }}
@@ -955,15 +968,6 @@ const FooterParade = ({ githubUrl }) => {
         {CROWD.map((w, i) => (
           <Walker key={i} w={w} i={i} />
         ))}
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-4">
-        {/* Solid, not backdrop-blurred: a blur over moving walkers would re-render every frame */}
-        <p className="pointer-events-auto rounded-full border border-line/10 bg-ink-2/95 px-4 py-1.5 text-center text-[11px] text-haze sm:text-xs">
-          © {new Date().getFullYear()} Ravi Teeja K · morphed, suited up, still trying to nutmeg you ·{" "}
-          <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="text-cream underline decoration-line/30 underline-offset-4 hover:decoration-ranger">
-            github
-          </a>
-        </p>
       </div>
     </footer>
   );
